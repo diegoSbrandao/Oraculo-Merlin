@@ -7,8 +7,8 @@
 - Testes Node: dados fictícios, servidor local, integração Claude, segurança, leitores, compatibilidade Excel e progresso/timeout do worker.
 - Suítes legadas: consumo, boas práticas, fontes de quota, sessões/handoff, espera, conta/RPC e atividade.
 - `npm run test:ui`: 16 verificações da demo, sem tentativas de rede externa nem erros de JavaScript.
-- `npm run test:functional-ui`: interface funcional no Chromium com backend simulado; verifica sessões, assets, alerta local e painel de contas.
-- `npm run test:window`: smoke da janela funcional Electron com diretório temporário, clientes ausentes, watcher simulado e IPC/preload reais. Aprovado no job Windows da [execução de CI 47107812419](https://github.com/diegoSbrandao/Oraculo-Merlin/actions/runs/47107812419). Não testa login real.
+- `npm run test:functional-ui`: interface funcional no Chromium com backend simulado; verifica sessões, assets, alerta local, contas, modelo escolhido, cancelamento antes do envio e edição do contexto de análise/handoff.
+- `npm run test:window`: smoke da janela funcional Electron com diretório temporário, clientes ausentes, watcher simulado e IPC/preload reais. Aprovado no job Windows da [execução de CI 47118539121](https://github.com/diegoSbrandao/Oraculo-Merlin/actions/runs/47118539121). Não testa login real.
 - `npm run audit:public`: padrões de segredos, dados pessoais e arquivos que não devem ser publicados. Não é uma prova absoluta de ausência de informação sensível.
 - `npm audit`: dependências verificadas após atualização de Electron e override compatível de UUID, com teste de escrita/leitura Excel.
 
@@ -29,7 +29,7 @@ Quotas oficiais, histórico local, projeções de ritmo e equivalência de custo
 | Ambiente | O que foi executado | Resultado e alcance |
 |---|---|---|
 | Windows local desta revisão | Tentativa de iniciar a janela com Electron 43.8.13 | Bloqueada pela ACL do diretório de runtime antes de abrir a interface. **A tentativa local não foi aprovada.** A sandbox foi mantida; não foram alteradas permissões do sistema para contornar o erro. |
-| Windows do GitHub Actions | `npm run test:window`, janela funcional Electron, preload e IPC reais, home temporário, clientes ausentes e watcher simulado | **Smoke aprovado no CI**, conforme o job `windows-renderer` da [execução 47107812419](https://github.com/diegoSbrandao/Oraculo-Merlin/actions/runs/47107812419). Esse ambiente é separado do Windows local. |
+| Windows do GitHub Actions | `npm run test:window`, janela funcional Electron, preload e IPC reais, home temporário, clientes ausentes e watcher simulado | **Smoke aprovado no CI**, conforme o job `windows-renderer` da [execução 47118539121](https://github.com/diegoSbrandao/Oraculo-Merlin/actions/runs/47118539121). Esse ambiente é separado do Windows local. |
 | Chromium local e CI | Demo e renderer funcional com backend simulado | Testa interface e interações; não substitui teste de login real ou de todos os clientes nativos. |
 
 O bloqueio local não invalida o smoke do CI, e o smoke do CI não transforma a tentativa local em sucesso. Nenhum desses resultados comprova autenticação real nos provedores. Logins reais, compatibilidade com todas as versões dos clientes e execução de análises com uma conta real continuam sem validação de ponta a ponta. As restrições e os erros do Codex são testados com cliente simulado, sem consumir quota.
