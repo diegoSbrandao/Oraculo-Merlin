@@ -1,0 +1,14 @@
+{
+  "softSessionLimitTokens": 3000000,
+  "dailyLimitTokens": 100000000,
+  "weeklyLimitTokens": 40000000,
+  "monthlyLimitTokens": 150000000,
+  "activityThresholdsMs": {
+    "working": 90000,
+    "coffeeAfter": 300000,
+    "sleepAfter": 600000
+  },
+  "pollIntervalMs": 15000,
+  "notifyThresholds": [0.75, 0.9, 1.0],
+  "startInTray": false
+}

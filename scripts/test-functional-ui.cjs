@@ -1,0 +1,65 @@
+'use strict';
+const { chromium } = require('playwright');
+const { createServer } = require('./serve');
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+const root = path.resolve(__dirname, '..');
+(async () => {
+  const server = createServer(); await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  let browser;
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 800 } });
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript({ content: fs.readFileSync(path.join(root,'renderer/demo-data.js'),'utf8') + '\n' + fs.readFileSync(path.join(root,'renderer/demo-api.js'),'utf8') });
+    await page.route(origin + '/renderer/*', route => {
+      const name = path.basename(new URL(route.request().url()).pathname);
+      const allowed = ['index.html','app.js','sessions-view.js'];
+      if (!allowed.includes(name)) return route.abort();
+      return route.fulfill({ body: fs.readFileSync(path.join(root,'desktop/renderer',name)), contentType: name.endsWith('.html') ? 'text/html' : name.endsWith('.css') ? 'text/css' : 'text/javascript' });
+    });
+    await page.goto(origin + '/renderer/index.html');
+    await page.evaluate(() => window.oraculoApp.setLayout('expanded'));
+    await page.waitForFunction(() => document.querySelectorAll('.sx-row[data-key]').length === 20);
+    await page.evaluate(() => window.oraculoHex.setAutonomy(false));
+    assert.equal(await page.locator('#hexVideo').evaluate(video => video.error), null);
+    await page.evaluate(() => { window.oraculoHex.startCine({ provider: 'Codex', window: 'Rodada', used: 92, limit: 80 }); });
+    assert.equal(await page.locator('#limitScene').evaluate(node => node.tagName), 'DIV');
+    assert.equal(await page.evaluate(() => window.oraculoHex.inScene), true);
+    await page.waitForFunction(() => !window.oraculoHex.inScene, null, { timeout: 10000 });
+    await page.locator('#accountsBtn').click();
+    await page.waitForFunction(() => !document.getElementById('accountsPanel').classList.contains('hidden'));
+    await page.locator('#openPreferences').click();
+    await page.locator('#analysisModel').fill('chosen-model');
+    await page.locator('#savePreferences').click();
+    assert.equal(await page.evaluate(async()=> (await window.oraculoApi.getSettings()).analysisModel),'chosen-model');
+    await page.locator('#closePreferences').click();
+    await page.locator('#closeAccounts').click();
+    await page.evaluate(()=>{
+      window.reviewCalls=[];
+      const analyze=window.oraculoApi.analyzeSession;
+      window.oraculoApi.analyzeSession=async(key,reviewed)=>{window.reviewCalls.push({key,reviewed});return analyze(key);};
+      window.oraculoApi.handoffSession=async(key,options)=>{window.reviewCalls.push({key,options});return{ok:true,file:'synthetic.md',prompt:'synthetic'};};
+    });
+    await page.getByRole('button',{name:/Analisar sessão/}).first().click();
+    await page.locator('#anRun').click();
+    await page.getByRole('button',{name:'Cancelar',exact:true}).click();
+    assert.equal(await page.evaluate(()=>window.reviewCalls.length),0);
+    await page.locator('#anRun').click();
+    await page.locator('#contextReviewText').fill('Contexto revisado manualmente');
+    await page.screenshot({path:path.join(root,'test-output/context-review.png')});
+    await page.locator('#contextReviewConfirm').click();
+    await page.waitForFunction(()=>window.reviewCalls.length===1);
+    assert.equal(await page.evaluate(()=>window.reviewCalls[0].reviewed.text),'Contexto revisado manualmente');
+    await page.locator('#anClose').click();
+    await page.getByRole('button',{name:/Handoff da sessão/}).first().click();
+    await page.locator('#sdHandoffCopy').click();
+    await page.locator('#contextReviewText').fill('Somente contexto aprovado');
+    await page.locator('#contextReviewConfirm').click();
+    await page.waitForFunction(()=>window.reviewCalls.length===2);
+    assert.equal(await page.evaluate(()=>window.reviewCalls[1].options.text),'Somente contexto aprovado');
+    assert.deepEqual(errors, []);
+    console.log('PASS: functional renderer, model preference, cancel-before-send and edited analysis/handoff review; backend mocked, no real login.');
+  } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }
+})().catch(error => { console.error(error.stack); process.exitCode = 1; });

@@ -1,0 +1,23 @@
+'use strict';
+const assert=require('assert/strict');
+const q=require('../../shared/consumption');
+const now=Date.now();let checks=0;function equal(a,b){assert.deepEqual(a,b);checks++;}
+equal(q.quota(25,now+5000,now,true).remaining,75);
+equal(q.quota(125,now+5000,now,true).remaining,0);
+equal(q.quota(-1,now+5000,now,true).used,null);
+equal(q.quota(null,null,now,true).used,null);
+equal(q.quota(0,now+5000,now,true).remaining,100);
+equal(q.quota(25,now-1,now,true).remaining,null);
+equal(q.quota(25,now+5000,now-3600000,true).live,false);
+equal(q.quota(25,null,now,false).live,false);
+equal(q.quota(25,null,now,true).resetAt,null);
+equal(q.budget(100,1000).remaining,900);
+equal(q.budget(1200,1000).excess,200);
+equal(q.budget(1200,1000).remaining,0);
+equal(q.budget(100,0),null);
+equal(q.budget(null,1000),null);
+equal(q.budget(0,1000).remaining,1000);
+equal(q.windows({quotas:{claude:null}},'claude').map(q=>q.used),[null,null]);
+equal(q.windows({quotas:{codex:{observedAt:now,primary:{usedPercent:30,resetsAt:(now+5000)/1000}}}},'codex')[0].remaining,70);
+equal(q.windows({quotas:{gemini:{observedAt:now,primary:{usedPercent:35},secondary:{usedPercent:20}}}},'gemini').map(q=>q.remaining),[65,80]);
+console.log(`PASS: ${checks} consumption checks`);

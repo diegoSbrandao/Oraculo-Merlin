@@ -1,0 +1,44 @@
+{
+  "name": "oraculo-merlin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oráculo Merlin: monitor desktop de assistentes de programação e demonstração com dados fictícios.",
+  "author": "Diego Sousa Brandão (https://github.com/diegoSbrandao)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/diegoSbrandao/Oraculo-Merlin.git"
+  },
+  "main": "desktop/main.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "demo": "node scripts/serve.js",
+    "test": "node scripts/run-tests.cjs",
+    "test:ui": "node scripts/test-browser.cjs",
+    "test:desktop": "electron scripts/test-ui.cjs",
+    "audit:public": "node scripts/audit-public.cjs",
+    "demo:desktop": "electron main.js",
+    "connect:claude": "node desktop/scripts/install-claude-integration.js",
+    "test:connections": "node desktop/scripts/test-native-accounts.js",
+    "test:functional-ui": "node scripts/test-functional-ui.cjs",
+    "test:window": "electron scripts/test-native-window.cjs",
+    "uninstall:claude": "node desktop/scripts/install-claude-integration.js --uninstall",
+    "restore:claude": "node desktop/scripts/install-claude-integration.js --restore",
+    "bench:history": "node scripts/benchmark-history.cjs"
+  },
+  "devDependencies": {
+    "electron": "43.8.13",
+    "playwright": "1.65.2"
+  },
+  "dependencies": {
+    "exceljs": "4.4.0"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  }
+}

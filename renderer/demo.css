@@ -1,0 +1,27 @@
+html, body { overflow: auto; background: #090b18; }
+body { min-height: 100vh; padding: 22px 24px; }
+.demo-header { max-width: 1360px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.demo-header h1 { margin: 4px 0 7px; font-size: 24px; letter-spacing: -.8px; }
+.demo-header p { margin: 0; color: #aeb3d6; font-size: 13px; line-height: 1.6; }
+.demo-kicker { color: #5ee6d0; font: 11px Consolas, monospace; letter-spacing: 2px; }
+.demo-author { text-align: right; color: #aeb3d6; font-size: 12px; white-space: nowrap; }
+.demo-author strong { display: block; margin-bottom: 5px; color: #eceefe; }
+.demo-controls { max-width: 1360px; margin: 0 auto 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-controls button, .demo-preview button { border: 1px solid #353957; border-radius: 8px; background: #171a30; color: #eceefe; padding: 8px 12px; font-size: 12px; cursor: pointer; }
+.demo-controls button[aria-pressed="true"] { border-color: #5ee6d0; color: #5ee6d0; background: #102a2a; }
+button:focus-visible { outline: 2px solid #5ee6d0; outline-offset: 3px; }
+.demo-limit-glow { border: 2px solid #ffb547; border-radius: 18px; box-shadow: inset 0 0 40px #ffb54718; }
+.demo-limit-glow.is-on { animation: demo-limit-pulse 1.5s ease-in-out infinite alternate; }
+@keyframes demo-limit-pulse { to { box-shadow: inset 0 0 60px #ffb54738; } }
+@media (prefers-reduced-motion: reduce) { .demo-limit-glow { animation: none !important; } }
+.demo-status { max-width: 1360px; margin: 0 auto 14px; min-height: 20px; color: #b5aed4; font-size: 12px; }
+.shell { margin: 0 auto; height: 660px; max-width: 1360px; -webkit-app-region: no-drag !important; }
+.layout-compact .shell { width: 372px; height: 620px; }
+.layout-expanded .shell { min-width: 1230px; }
+.layout-mini #mini { position: relative; margin: 20px auto; }
+.layout-mini .demo-header, .layout-mini .demo-controls, .layout-mini .demo-status { display: flex; }
+.demo-footer { max-width: 1360px; margin: 15px auto 0; color: #929abb; font-size: 11px; line-height: 1.6; }
+.demo-preview { width: min(720px, 90vw); max-height: 80vh; border: 1px solid #5ee6d0; border-radius: 16px; background: #12152b; color: #eceefe; padding: 24px; }
+.demo-preview::backdrop { background: #000a; }
+.demo-preview pre { white-space: pre-wrap; line-height: 1.7; font: 13px/1.7 Consolas, monospace; }
+@media (max-width: 650px) { body { padding: 14px 8px; } .demo-header { align-items: flex-start; } .demo-header h1 { font-size: 20px; } .demo-author { display: none; } .demo-header p { max-width: 330px; } }

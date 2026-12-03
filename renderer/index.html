@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Oráculo · demonstração por Diego Sousa Brandão</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="../shared/app.css" />
+<link rel="stylesheet" href="demo.css" />
+</head>
+<body class="layout-compact">
+<header class="demo-header"><div><span class="demo-kicker">ORÁCULO / DEMONSTRAÇÃO INTERATIVA</span><h1>Seu trabalho com assistentes, em uma visão.</h1><p>Explore sessões, quotas e handoffs com dados fictícios. Sem login, conexão com modelos ou acesso a arquivos pessoais.</p></div><div class="demo-author"><strong>Diego Sousa Brandão</strong>github.com/diegoSbrandao</div></header>
+<nav class="demo-controls" aria-label="Cenários de demonstração"><button data-scenario="normal" aria-pressed="true">Visão geral</button><button data-scenario="waiting" aria-pressed="false">Espera por você</button><button data-scenario="multiple" aria-pressed="false">Duas sessões esperando</button><button data-scenario="limit" aria-pressed="false">Limite de uso</button><button data-scenario="missing" aria-pressed="false">Sem quota disponível</button><button id="demoExpand">Compactar / expandir</button><button id="demoReset">Reiniciar demo</button></nav>
+<p id="demoStatus" class="demo-status" role="status">Dados fictícios. Explore os cenários acima.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="pinFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b8cff"/><stop offset="1" stop-color="#5ee6d0"/></linearGradient></defs></svg>
+
+<div id="mini" class="mn-tile" hidden>
+  <button id="miniExpand" class="mn-max" type="button" aria-label="Expandir o Oráculo" title="Expandir o Oráculo"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="mn-ar mn-ar1" d="M10 2h4v4M14 2l-5 5" stroke="#c4b8ff"></path><path class="mn-ar mn-ar2" d="M6 14H2v-4M2 14l5-5" stroke="#3dffb0"></path></svg></button>
+  <button id="miniOrb" class="mn-orb" type="button" aria-label="Abrir o Oráculo" title="Abrir o Oráculo">
+    <span class="mn-in"><span class="mn-wiz"><img src="../assets/hex/hex-read-hd.png" alt="" draggable="false"><video id="miniVideo" src="../assets/hex/hex-read-hd.webm" loop muted playsinline preload="none" aria-hidden="true"></video></span></span>
+  </button>
+  <button id="miniPill" class="mn-pill" type="button"><span id="miniLed" class="nx-led"></span><strong id="miniFree">—</strong><span>livre · <span id="miniProv">Claude</span></span></button>
+</div>
+<div class="shell">
+  <div id="panel" class="panel">
+    <header class="nx-header">
+      <div class="nx-brand">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="5" fill="none" stroke="#9b8cff" stroke-width="2"></rect><rect x="7" y="6" width="2.5" height="8" rx="1.2" fill="#5ee6d0"></rect></svg>
+        <span>Oráculo</span>
+      </div>
+      <div class="nx-actions">
+        <button id="layoutBtn" class="nx-ibtn" type="button" aria-label="Expandir com sessões" title="Expandir com sessões">
+          <svg class="icon-expand" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2l-5 5M2 14l5-5"></path></svg>
+          <svg class="icon-collapse" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v4h4M6 14v-4H2M14 2l-4 4M2 14l4-4"></path></svg>
+        </button>
+        <button id="accountsBtn" class="nx-ibtn" type="button" aria-label="Contas e conexões" title="Contas e conexões"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="2.4"></circle><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke-linecap="round"></path></svg></button>
+        <button id="minimizeBtn" class="nx-ibtn" type="button" aria-label="Minimizar" title="Minimizar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"></path></svg></button>
+        <button id="closeBtn" class="nx-ibtn" type="button" aria-label="Fechar" title="Ocultar na bandeja"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+      </div>
+    </header>
+
+    <section id="mascotCard" class="mascot-card nx-hero" aria-label="Merlin, o mago do Oráculo">
+      <div id="bubbleBox" class="bubble-box">
+        <div class="bubble-top">
+          <span class="hex-name-wrap"><span id="hexLed" class="nx-led"></span><span id="hexName" class="hex-name">MERLIN</span></span>
+          <span id="clock" class="clock-chip">--:--</span>
+        </div>
+        <span id="hexStatus" class="hex-status">VIGIANDO</span>
+        <p id="hexBubble" class="hex-bubble" aria-live="polite">Explore os cenários fictícios. Eu acompanho você.</p>
+      </div>
+    </section>
+
+    <div class="nx-tabs nx-strip" role="tablist" aria-label="Serviço">
+      <button class="nx-tab" type="button" role="tab" id="claudeTab" data-provider="claude" data-color="#9b8cff"><span class="tab-top"><span class="dot" style="background:#9b8cff;box-shadow:0 0 7px #9b8cff"></span><span class="tab-name">Claude</span><span class="tab-pct">—</span></span><span class="tab-bar"><span></span></span></button>
+      <button class="nx-tab" type="button" role="tab" id="codexTab" data-provider="codex" data-color="#5ee6d0"><span class="tab-top"><span class="dot" style="background:#5ee6d0;box-shadow:0 0 7px #5ee6d0"></span><span class="tab-name">Codex</span><span class="tab-pct">—</span></span><span class="tab-bar"><span></span></span></button>
+      <button class="nx-tab" type="button" role="tab" id="geminiTab" data-provider="gemini" data-color="#7aa7ff"><span class="tab-top"><span class="dot" style="background:#7aa7ff;box-shadow:0 0 7px #7aa7ff"></span><span class="tab-name">Gemini</span><span class="tab-pct">—</span></span><span class="tab-bar"><span></span></span></button>
+    </div>
+
+    <div class="account-row">
+      <span id="accountLine" class="account-line"><span class="nx-led off"></span>Verificando conta…</span>
+      <span id="quotaSource" class="quota-source"></span>
+    </div>
+
+    <div id="quotaGrid" class="quota-grid" role="tabpanel"></div>
+
+    <section class="usage-card nx-card" aria-labelledby="usageTitle">
+      <div class="usage-top">
+        <span id="usageTitle" class="usage-title">Por modelo <span>· <span id="usageProvider">Claude Code</span></span></span>
+        <span id="usagePeriods" class="usage-periods" role="group" aria-label="Período"><button class="nx-seg" type="button" data-period="7">7 dias</button><button class="nx-seg" type="button" data-period="30">30 dias</button></span>
+      </div>
+      <ul id="usageModels" class="usage-models" aria-label="Parcela de tokens por modelo"></ul>
+      <p id="usageEmpty" class="usage-empty">Lendo registros…</p>
+      <p id="usageTotals" class="usage-totals"></p>
+    </section>
+
+    <button id="hex" class="hx-wrap" type="button" aria-label="Merlin, o mago do Oráculo. Arraste para mover.">
+      <span class="hx-face">
+        <span id="hexBody" class="hx m-idle">
+          <span class="hx-float">
+            <img class="hx-poster" src="../assets/hex/hex-read-hd.png" draggable="false" alt="">
+            <video id="hexVideo" class="hx-vid" src="../assets/hex/hex-read-hd.webm" poster="../assets/hex/hex-read-hd.png" autoplay loop muted playsinline preload="auto" aria-hidden="true"></video>
+            <svg class="hx-fx" viewBox="0 0 328 320" aria-hidden="true">
+              <g class="hx-think" fill="#c9a8ff"><path d="M184 30 L189 38 L184 46 L179 38 Z"></path><path d="M224 64 L228 70 L224 76 L220 70 Z"></path><path d="M144 64 L148 70 L144 76 L140 70 Z"></path></g>
+              <g class="hx-alert"><path d="M296 8 L313 18 L313 38 L296 48 L279 38 L279 18 Z" fill="#2a1d0a" stroke="#ffb547" stroke-width="2.4"></path><text x="296" y="36" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="24" font-weight="700" fill="#ffb547">!</text></g>
+              <g class="hx-zz" fill="#c9a8ff"><path d="M120 110 L125 118 L120 126 L115 118 Z"></path><path d="M250 110 L254 117 L250 124 L246 117 Z"></path><path d="M220 70 L223 75 L220 80 L217 75 Z"></path></g>
+              <g class="hx-code" fill="#8fe9ff" font-family="JetBrains Mono, monospace" font-size="20" font-weight="600"><text x="246" y="226">{ }</text><text x="150" y="222">01</text></g>
+              <g class="hx-spark" fill="#e6dcff"><path d="M40 130 l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4 Z"></path><path d="M262 140 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3 Z"></path><path d="M226 40 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 Z"></path></g>
+            </svg>
+          </span>
+        </span>
+      </span>
+      <span class="hx-tpfx" aria-hidden="true"></span>
+    </button>
+    <div id="limitScene" class="hx-cine demo-limit-glow" aria-hidden="true"></div>
+
+    <section id="accountsPanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accountsHeading">
+      <div class="overlay-head">
+        <div><span class="eyebrow">CENTRAL DE CONTAS</span><h2 id="accountsHeading">Suas conexões</h2></div>
+        <button id="closeAccounts" class="nx-ibtn" type="button" aria-label="Fechar contas"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+      </div>
+      <div id="accountList" class="account-list"></div>
+      <section class="limit-card" aria-labelledby="limitTitle">
+        <div class="limit-top"><span id="limitTitle">Aviso de limite</span><label class="limit-on"><input type="checkbox" id="limitEnabled"> Ativo</label></div>
+        <label class="limit-row" for="limitPercent">Avisar quando o uso passar de
+          <select id="limitPercent"><option value="50">50%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select>
+        </label>
+        <div class="limit-foot"><span>Vale para rodada e semanal de todos os serviços.</span><button id="limitTest" class="nx-sbtn" type="button">Testar aviso</button></div>
+      </section>
+      <p id="accountsFeedback" class="overlay-feedback" role="status"></p>
+      <div class="overlay-foot">
+        <button id="refreshConnections" class="nx-sbtn wide" type="button">Verificar todas as conexões</button>
+        <button id="openPreferences" class="link-btn" type="button">Preferências</button>
+      </div>
+    </section>
+
+    <section id="preferencesPanel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="preferencesHeading">
+      <div class="overlay-head">
+        <div><span class="eyebrow">DO SEU JEITO</span><h2 id="preferencesHeading">Preferências</h2></div>
+        <button id="closePreferences" class="nx-ibtn" type="button" aria-label="Voltar para contas"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+      </div>
+      <label class="pref-card" for="reduceMotionToggle"><span><strong>Reduzir movimentos</strong><small>O Merlin fica parado, sem efeitos.</small></span><input type="checkbox" id="reduceMotionToggle" role="switch"></label>
+      <label class="pref-card" for="autoStartToggle"><span><strong>Iniciar com o Windows</strong><small id="autoStartHint">Aplicado assim que você muda esta opção.</small></span><input type="checkbox" id="autoStartToggle" role="switch"></label>
+      <div class="pref-card pref-sessions" role="group" aria-labelledby="sessionsPrefTitle">
+        <span><strong id="sessionsPrefTitle">Sessões na lista</strong><small>Período e quantas aparecem antes do "Mostrar mais".</small></span>
+        <span class="pref-selects">
+          <select id="sessionsDays" aria-label="Período das sessões"><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="0">Tudo</option></select>
+          <select id="sessionsPage" aria-label="Sessões por vez"><option value="20">20 por vez</option><option value="40">40 por vez</option><option value="80">80 por vez</option></select>
+        </span>
+      </div>
+      <p id="preferencesFeedback" class="overlay-feedback" role="status"></p>
+      <div class="overlay-foot">
+        <button id="savePreferences" class="nx-sbtn wide" type="button">Salvar preferências</button>
+        <button id="exportBtn" class="link-btn" type="button">Ver prévia de exportação fictícia</button>
+      </div>
+    </section>
+  </div>
+
+  <section id="sessionsPanel" class="sessions" aria-labelledby="sessionsHeading">
+    <div class="sx-head">
+      <div class="sx-title-row">
+        <div class="sx-title"><h2 id="sessionsHeading">Sessões</h2><span id="sessionsCount" class="sx-count">carregando…</span></div>
+        <label class="sx-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9aa0c3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg><input id="sessionSearch" type="search" aria-label="Buscar sessão" placeholder="Buscar atividade ou projeto"></label>
+      </div>
+
+      <div class="sx-filter-row">
+        <div id="sessionFilters" class="sx-filters" role="group" aria-label="Filtrar sessões"></div>
+        <span id="sessionsFeedback" class="sx-feedback" role="status"></span>
+        <button id="titlesAuto" class="sx-titles" type="button" aria-pressed="true">✦ <span id="titlesInfo"></span></button>
+        <label class="sx-sort">Ordenar <select id="sessionSort" aria-label="Ordenar sessões"><option value="recent">Mais recentes</option><option value="best">Maior nota</option><option value="worst">Menor nota</option><option value="cost">Maior custo</option></select></label>
+      </div>
+    </div>
+    <div class="sx-row sx-columns" aria-hidden="true"><span>Última ↓</span><span class="sx-score-col">Nota</span><span>Atividade</span><span>Modelo</span><span class="num">Tokens</span><span class="num">Custo</span><span class="num">Ativo</span><span></span></div>
+    <div id="sessionRows" class="sx-list"></div>
+  </section>
+</div>
+
+<div id="sessionDialog" class="sd-scrim hidden">
+  <section class="sd-modal" role="dialog" aria-modal="true" aria-labelledby="sdTitle">
+    <header class="sd-head">
+      <div class="sd-head-text"><span class="eyebrow">CONTINUAR SESSÃO</span><h2 id="sdTitle">Sessão</h2><span id="sdMeta" class="sd-meta"></span></div>
+      <button id="sdClose" class="nx-ibtn" type="button" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+    </header>
+    <div class="sd-body">
+      <section id="sdResume" class="sd-section" aria-labelledby="sdResumeTitle">
+        <h3 id="sdResumeTitle">Retomar na mesma ferramenta</h3>
+        <div id="sdResumeOn">
+          <p class="sd-help">Na versão instalada, este fluxo retoma uma sessão. Na demo, você pode visualizar um exemplo sem executar comandos.</p>
+          <div class="sd-cmd"><code id="sdCommand"></code><button id="sdCopy" class="sx-btn" type="button">Ver exemplo</button></div>
+          <div class="sd-actions">
+            <button id="sdOpenTerminal" class="nx-sbtn sd-primary" type="button">Terminal indisponível na demo</button>
+            <button id="sdOpenFolder" class="sx-btn" type="button">Pasta indisponível na demo</button>
+          </div>
+        </div>
+        <p id="sdResumeOff" class="sd-help sd-warn hidden">Subagentes e revisões não podem ser retomados direto. Use a passagem para outra ferramenta abaixo.</p>
+      </section>
+      <section id="sdHandoff" class="sd-section" aria-labelledby="sdHandoffTitle">
+        <h3 id="sdHandoffTitle">Passar para outra ferramenta (handoff)</h3>
+        <p class="sd-help">Mostra um exemplo fictício de passagem de contexto: objetivo, resultado e próximo passo.</p>
+        <div class="sd-seg" id="sdTargets" role="group" aria-label="Passar para">
+          <button type="button" data-target="claude">Claude Code</button><button type="button" data-target="codex">Codex</button><button type="button" data-target="gemini">Gemini CLI</button><button type="button" data-target="">Só o documento</button>
+        </div>
+        <label class="sd-check"><input type="checkbox" id="sdInProject" disabled> Gravação em disco indisponível nesta demo</label>
+        <div class="sd-actions">
+          <button id="sdHandoffOpen" class="nx-sbtn sd-primary" type="button">Gerar e abrir</button>
+          <button id="sdHandoffCopy" class="sx-btn" type="button">Visualizar handoff</button>
+        </div>
+      </section>
+      <div id="sdResult" class="sd-result hidden" role="status"><span id="sdResultText"></span><button id="sdShowFile" class="link-btn hidden" type="button">Mostrar arquivo</button></div>
+    </div>
+  </section>
+</div>
+
+<div id="skillsDialog" class="sd-scrim hidden">
+  <section class="sd-modal" role="dialog" aria-modal="true" aria-labelledby="skTitle">
+    <header class="sd-head">
+      <div class="sd-head-text"><span class="eyebrow">SKILLS DA SESSÃO</span><h2 id="skTitle">Sessão</h2><span id="skMeta" class="sd-meta"></span></div>
+      <button id="skClose" class="nx-ibtn" type="button" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+    </header>
+    <div class="sd-body">
+      <p id="skStatus" class="sd-help" role="status">Lendo skills locais e o histórico…</p>
+      <div class="sk-tabs" role="tablist" aria-label="Skills ou MCPs">
+        <button id="skTabSkills" class="sk-tab" type="button" role="tab" aria-selected="true" aria-controls="skPanelSkills">Skills <span id="skTabSkillsCount"></span></button>
+        <button id="skTabMcps" class="sk-tab" type="button" role="tab" aria-selected="false" aria-controls="skPanelMcps">MCPs <span id="skTabMcpsCount"></span></button>
+      </div>
+      <div id="skPanelMcps" class="sk-panel hidden" role="tabpanel" aria-labelledby="skTabMcps">
+        <p class="sd-help">Servidores e contagens fictícios para demonstrar a separação por origem. Nenhuma conexão é estabelecida.</p>
+        <div id="skMcpGroups" class="sk-groups"></div>
+      </div>
+      <div id="skPanelSkills" class="sk-panel" role="tabpanel" aria-labelledby="skTabSkills">
+      <section id="skIncludedBox" class="sd-section hidden" aria-labelledby="skIncludedTitle">
+        <h3 id="skIncludedTitle">Incluídas por você</h3>
+        <div id="skIncluded" class="sk-used"></div>
+      </section>
+      <section class="sd-section" aria-labelledby="skUsedTitle">
+        <h3 id="skUsedTitle">Usadas nesta sessão</h3>
+        <div id="skUsed" class="sk-used"></div>
+      </section>
+      <section class="sd-section" aria-labelledby="skAllTitle">
+        <h3 id="skAllTitle">Incluir skills do PC</h3>
+        <label class="sx-search sk-search"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#9aa0c3" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg><input id="skSearch" type="search" aria-label="Buscar skill" placeholder="Nome ou descrição"></label>
+        <div id="skOptions" class="sk-groups"></div>
+        <div class="sd-actions"><button id="skCopy" class="nx-sbtn sd-primary" type="button" disabled>Incluir skills selecionadas</button></div>
+        <div id="skConfirm" class="sk-confirm hidden" role="group" aria-labelledby="skConfirmText">
+          <p id="skConfirmText" class="sd-help">Como incluir?</p>
+          <div class="sd-actions">
+            <button id="skResume" class="nx-sbtn sd-primary" type="button">Simular inclusão na sessão</button>
+            <button id="skCopyOnly" class="sx-btn" type="button">Simular inclusão</button>
+            <button id="skCancel" class="link-btn" type="button">Cancelar</button>
+          </div>
+          <p class="sd-help">A inclusão modifica somente o estado desta página. Nenhuma instalação ou execução ocorre.</p>
+        </div>
+        <p id="skResult" class="sd-help sk-result" role="status"></p>
+      </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="analysisDialog" class="sd-scrim hidden">
+  <section class="sd-modal sd-wide" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+    <header class="sd-head">
+      <div class="sd-head-text"><span class="eyebrow">ANÁLISE · EXEMPLO FICTÍCIO</span><h2 id="anTitle">Sessão</h2><span id="anMeta" class="sd-meta"></span></div>
+      <button id="anClose" class="nx-ibtn" type="button" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+    </header>
+    <div class="sd-body">
+      <div class="sd-section an-intro">
+        <p class="sd-help">Explore uma análise pré-escrita para esta sessão fictícia. Nenhum histórico é lido e nenhum modelo é chamado.</p>
+        <div class="sd-actions"><button id="anRun" class="nx-sbtn sd-primary" type="button">Analisar com o exemplo local</button><button id="anShowFile" class="sx-btn hidden" type="button">Mostrar arquivo</button><span id="anStatus" class="sd-help" role="status"></span></div>
+      </div>
+      <article id="anOutput" class="an-output hidden" aria-label="Resultado da análise"></article>
+    </div>
+  </section>
+</div>
+
+<div id="practiceDialog" class="sd-scrim hidden">
+  <section class="sd-modal sd-wide" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+    <header class="sd-head">
+      <div class="sd-head-text"><span class="eyebrow">BOAS PRÁTICAS · NOTA DA SESSÃO</span><h2 id="prTitle">Sessão</h2><span id="prMeta" class="sd-meta"></span></div>
+      <button id="prClose" class="nx-ibtn" type="button" aria-label="Fechar"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"></path></svg></button>
+    </header>
+    <div class="sd-body">
+      <div class="pr-hero"><span id="prRing" class="pr-ring big"></span><p id="prSummary" class="sd-help"></p></div>
+      <div id="prItems" class="pr-items"></div>
+      <div id="prSkippedBox" class="sd-section"><h3 class="pr-sub">Fora da conta nesta sessão</h3><ul id="prSkipped" class="pr-skipped"></ul></div>
+      <p class="sd-help pr-note">Nota didática calculada sobre critérios fictícios. Mostra como o Oráculo explica uma avaliação; não representa análise de uma sessão real.</p>
+      <p class="sd-help pr-note pr-sources">Fontes: <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">Claude Code · Best practices</a> · <a href="https://code.claude.com/docs/en/how-claude-code-works" target="_blank" rel="noopener">Claude Code · How Claude Code works</a> · <a href="https://code.claude.com/docs/en/prompt-caching" target="_blank" rel="noopener">Claude Code · Prompt caching</a> · <a href="https://learn.chatgpt.com/guides/best-practices" target="_blank" rel="noopener">Codex · Best practices</a> · <a href="https://learn.chatgpt.com/docs/prompting" target="_blank" rel="noopener">Codex · Prompting</a></p>
+    </div>
+  </section>
+</div>
+<footer class="demo-footer">Edição demonstrativa · Dados sintéticos · Valores ilustrativos, sem relação com cobrança real · Nenhuma integração AWS nesta edição.</footer>
+<dialog id="demoPreview" class="demo-preview"><h2 id="demoPreviewTitle">Exemplo</h2><pre id="demoPreviewText"></pre><button id="demoPreviewClose">Fechar prévia</button></dialog>
+<script src="demo-data.js"></script><script src="demo-api.js"></script>
+<script src="../shared/context-review.js"></script>
+<script src="../shared/countdown.js"></script>
+<script src="../shared/consumption.js"></script>
+<script src="../shared/hex.js"></script>
+<script src="app.js"></script>
+<script src="sessions-view.js"></script>
+<script src="demo-controls.js"></script>
+</body>
+</html>
