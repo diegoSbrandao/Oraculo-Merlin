@@ -20,7 +20,7 @@ function walk(dir) {
     if (entry.isDirectory()) { walk(file); continue; }
     count++;
     if (forbidden.some(p => p.test(relative))) problems.push(relative + ': excluded filename');
-    if (/\.(?:png|webm|ico)$/.test(relative) || relative === 'scripts/audit-public.cjs') continue;
+    if (/\.(?:png|gif|webm|ico)$/.test(relative) || relative === 'scripts/audit-public.cjs') continue;
     const text = fs.readFileSync(file, 'utf8').replace(relative === 'package-lock.json' ? /i@izs\.me/g : /$^/g, 'public-package-contact');
     patterns.forEach((p, i) => { if (p.test(text)) problems.push(relative + ': content rule ' + (i + 1)); });
   }

@@ -6,13 +6,13 @@ Criado por **[Diego Sousa Brandão](https://github.com/diegoSbrandao)**.
 
 [Instalar e conectar contas](docs/setup.md) · [English](docs/README.en.md) · [Arquitetura](docs/architecture.md) · [Estudo de caso](docs/case-study.md) · [Privacidade](docs/privacy.md)
 
+![Oráculo Merlin em ação: quotas, busca, filtros, skills, análise, handoff e alertas](docs/images/oraculo-merlin-apresentacao.gif)
+
+*Demonstração de 36,5 segundos com 12 ações e dados fictícios. [Abrir o GIF completo](docs/images/oraculo-merlin-apresentacao.gif).*
+
 O Oráculo organiza o acompanhamento de assistentes de programação: o que está em andamento, quem aguarda uma resposta e como continuar uma sessão sem perder contexto. Merlin, o mascote, transforma esses estados em avisos visuais.
 
 Este repositório inclui o **aplicativo funcional para Windows**, com integrações locais de Claude Code, ChatGPT/Codex e Gemini/Antigravity, e uma **demo separada** com dados fictícios para experimentar sem contas.
-
-![Visão expandida do Oráculo com sessões fictícias](docs/images/overview.png)
-
-*Captura da demo: projetos, contas e métricas fictícios.*
 
 ## Para que serve o painel?
 
